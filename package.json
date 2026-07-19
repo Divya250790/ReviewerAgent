@@ -1,0 +1,10 @@
+{
+  "name": "reviewer-agent",
+  "private": true,
+  "version": "1.0.0",
+  "workspaces": ["shared"],
+  "scripts": {
+    "test": "npm --workspace shared run test",
+    "review": "node src/cli.js"
+  }
+}

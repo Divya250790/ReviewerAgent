@@ -1,0 +1,13 @@
+{
+  "name": "@reviewer-agent/shared",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "./src/reviewService.js",
+  "exports": {
+    ".": "./src/reviewService.js"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
+}

@@ -1,0 +1,38 @@
+name: PR Quality Review
+
+on:
+  pull_request:
+
+jobs:
+  quality-review:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Review changed files
+        run: |
+          git fetch origin ${{ github.base_ref }} --depth=1
+          git diff --name-only origin/${{ github.base_ref }}...HEAD > changed_files.txt
+          CHANGED_FILES=$(tr '\n' ',' < changed_files.txt | sed 's/,$//')
+          node src/cli.js --diff "$(git diff --unified=0 origin/${{ github.base_ref }}...HEAD)" --files "$CHANGED_FILES" --report quality-report.md
+
+      - name: Enforce quality gate
+        run: |
+          node -e "const fs=require('fs'); const report=fs.readFileSync('quality-report.md','utf8'); const match=report.match(/\*\*Status:\*\* (PASS|FAIL)/); const score=Number((report.match(/\*\*Quality Score:\*\* ([0-9]+)\/100/)||[])[1]||0); if (!match || match[1] !== 'PASS' || score < 80) { process.exit(1); }"
+
+      - name: Upload markdown report
+        uses: actions/upload-artifact@v4
+        with:
+          name: quality-report
+          path: quality-report.md
